@@ -1,0 +1,13 @@
+# Uses your Google login (gcloud auth application-default login). No key files.
+ga4_copilot:
+  target: dev
+  outputs:
+    dev:
+      type: bigquery
+      method: oauth
+      project: "{{ env_var('GCP_PROJECT') }}"
+      dataset: ga4_copilot
+      location: US          # must match the public dataset
+      threads: 4
+      job_execution_timeout_seconds: 300
+      maximum_bytes_billed: 20000000000   # 20 GB safety cap per query

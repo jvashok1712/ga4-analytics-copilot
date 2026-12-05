@@ -1,0 +1,8 @@
+snapshots:
+  - name: snap_user_status
+    relation: ref('user_status')
+    description: SCD Type 2 history. A new row appears each time a user's buyer status or spend changes.
+    config:
+      unique_key: user_pseudo_id
+      strategy: check
+      check_cols: [is_buyer, orders, lifetime_revenue_usd]

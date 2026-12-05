@@ -1,0 +1,11 @@
+version: 2
+models:
+  - name: inc_sessions
+    description: Incremental copy of sessions. Proves reprocessing never duplicates rows.
+    columns:
+      - name: session_key
+        data_tests: [unique, not_null]
+  - name: user_status
+    columns:
+      - name: user_pseudo_id
+        data_tests: [unique, not_null]

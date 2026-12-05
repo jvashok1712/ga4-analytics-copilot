@@ -1,0 +1,67 @@
+version: 2
+models:
+  - name: fct_sessions
+    description: One row per session with funnel flags and engagement.
+    columns:
+      - name: session_key
+        data_tests: [unique, not_null]
+      - name: user_pseudo_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_users')
+                field: user_pseudo_id
+      - name: revenue_usd
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+
+  - name: fct_purchases
+    description: One row per order.
+    columns:
+      - name: transaction_id
+        data_tests: [unique, not_null]
+      - name: revenue_usd
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+
+  - name: dim_users
+    description: One row per user with acquisition and lifetime value.
+    columns:
+      - name: user_pseudo_id
+        data_tests: [unique, not_null]
+      - name: sessions
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 1
+
+  - name: fct_daily_kpis
+    description: One row per day of core KPIs.
+    columns:
+      - name: kpi_date
+        data_tests: [unique, not_null]
+      - name: session_conversion_rate
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 1
+
+  - name: fct_weekly_retention
+    description: Weekly retention triangle by first-seen cohort.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [cohort_week, weeks_since_first_seen]
+    columns:
+      - name: retention_rate
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 1

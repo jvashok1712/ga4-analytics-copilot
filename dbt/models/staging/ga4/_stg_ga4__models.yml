@@ -1,0 +1,22 @@
+version: 2
+models:
+  - name: stg_ga4__events
+    description: One row per GA4 event, flattened. Incremental, partitioned by event_date.
+    columns:
+      - name: event_key
+        description: Surrogate key (user, timestamp, event name, params). Unique per event.
+        data_tests: [unique, not_null]
+      - name: event_date
+        data_tests: [not_null]
+      - name: event_name
+        data_tests: [not_null]
+      - name: user_pseudo_id
+        description: Anonymous device/browser id. Our "user".
+        data_tests: [not_null]
+      - name: device_category
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['desktop', 'mobile', 'tablet', 'smart tv']
+              config:
+                severity: warn

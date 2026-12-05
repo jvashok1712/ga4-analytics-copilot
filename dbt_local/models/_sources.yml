@@ -1,0 +1,9 @@
+version: 2
+sources:
+  - name: landed
+    description: Marts copied from BigQuery by scripts/export_to_local.py (Parquet files).
+    config:
+      external_location: "../data/{name}.parquet"
+    tables:
+      - name: fct_sessions
+      - name: fct_purchases

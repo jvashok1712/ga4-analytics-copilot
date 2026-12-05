@@ -1,0 +1,10 @@
+# Local lab (DuckDB): practise incremental models and snapshots for free.
+# It "replays" the store one day at a time, as if new data lands every morning.
+name: ga4_local
+version: "1.0.0"
+profile: ga4_local
+model-paths: ["models"]
+snapshot-paths: ["snapshots"]
+test-paths: ["tests"]
+vars:
+  replay_date: "2020-11-01"   # pretend "today" is this date

@@ -1,0 +1,23 @@
+name: ga4_copilot
+version: "1.0.0"
+profile: ga4_copilot
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+
+vars:
+  # GA4 sample data covers 2020-11-01 .. 2021-01-31
+  start_date: "20201101"
+
+models:
+  ga4_copilot:
+    staging:
+      +materialized: view
+      +schema: staging
+    intermediate:
+      +materialized: view
+      +schema: intermediate
+    marts:
+      +materialized: table
+      +schema: marts
