@@ -22,7 +22,6 @@ concurrency:
 env:
   GCP_PROJECT: ga4-copilot-ashok
   DBT_PROFILES_DIR: .
-  PIP_PACKAGES: dbt-core==1.12.8 dbt-bigquery==1.12.5 dbt-metricflow==0.16.0
 
 jobs:
   validate:
@@ -36,7 +35,8 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-      - run: pip install $PIP_PACKAGES
+          cache-dependency-path: requirements-dbt.txt
+      - run: pip install -r ../requirements-dbt.txt
       - run: dbt deps
       - name: Parse project (models, tests, YAML)
         run: dbt parse
@@ -63,7 +63,8 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-      - run: pip install $PIP_PACKAGES
+          cache-dependency-path: requirements-dbt.txt
+      - run: pip install -r ../requirements-dbt.txt
       - run: dbt deps
       - name: Build models and run all tests on BigQuery
         run: dbt build
