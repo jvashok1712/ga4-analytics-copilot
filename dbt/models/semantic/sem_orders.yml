@@ -1,0 +1,32 @@
+semantic_models:
+  - name: orders
+    description: One row per order. Source of all revenue metrics.
+    model: ref('fct_purchases')
+    defaults:
+      agg_time_dimension: order_date
+    entities:
+      - name: purchase
+        type: primary
+        expr: transaction_id
+      - name: user
+        type: foreign
+        expr: user_pseudo_id
+    dimensions:
+      - name: order_date
+        type: time
+        type_params: {time_granularity: day}
+      - name: order_device_category
+        type: categorical
+        expr: device_category
+      - name: order_country
+        type: categorical
+        expr: country
+    measures:
+      - name: orders
+        agg: count
+        expr: transaction_id
+      - name: revenue_usd
+        agg: sum
+      - name: buyers
+        agg: count_distinct
+        expr: user_pseudo_id

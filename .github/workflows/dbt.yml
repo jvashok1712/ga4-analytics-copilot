@@ -1,0 +1,71 @@
+# CI for the dbt project.
+#  - validate: runs on every push and PR, needs no cloud access.
+#      dbt parse checks every model, ref, test and YAML file;
+#      mf validate-configs checks the semantic layer (metrics) is consistent.
+#  - build: runs the full dbt build (models + tests) on BigQuery.
+#      Runs only once keyless Google auth is configured (repo variable GCP_WIF_PROVIDER),
+#      on pushes to main, on a daily schedule, and on demand.
+name: dbt
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "30 1 * * *"   # daily 01:30 UTC (07:00 IST)
+  workflow_dispatch:
+
+concurrency:
+  group: dbt-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GCP_PROJECT: ga4-copilot-ashok
+  DBT_PROFILES_DIR: .
+  PIP_PACKAGES: dbt-core==1.12.8 dbt-bigquery==1.12.5 dbt-metricflow==0.16.0
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: dbt
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install $PIP_PACKAGES
+      - run: dbt deps
+      - name: Parse project (models, tests, YAML)
+        run: dbt parse
+      - name: Validate semantic layer (no warehouse)
+        run: mf validate-configs --skip-dw
+
+  build:
+    needs: validate
+    if: vars.GCP_WIF_PROVIDER != '' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write   # lets GitHub prove its identity to Google: no stored keys
+    defaults:
+      run:
+        working-directory: dbt
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install $PIP_PACKAGES
+      - run: dbt deps
+      - name: Build models and run all tests on BigQuery
+        run: dbt build
+      - name: Validate semantic layer against the warehouse
+        run: mf validate-configs

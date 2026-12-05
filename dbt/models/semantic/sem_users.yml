@@ -1,0 +1,26 @@
+semantic_models:
+  - name: users
+    description: One row per user. Acquisition attributes, joined to sessions and orders through the user entity.
+    model: ref('dim_users')
+    defaults:
+      agg_time_dimension: first_seen_date
+    entities:
+      - name: user
+        type: primary
+        expr: user_pseudo_id
+    dimensions:
+      - name: first_seen_date
+        type: time
+        type_params: {time_granularity: day}
+      - name: acquisition_source
+        type: categorical
+        expr: first_touch_source
+      - name: acquisition_medium
+        type: categorical
+        expr: first_touch_medium
+      - name: is_buyer
+        type: categorical
+    measures:
+      - name: new_users
+        agg: count
+        expr: user_pseudo_id

@@ -1,0 +1,87 @@
+# The "menu": every number the business, the Slack bot and the AI agent use is defined here, once.
+metrics:
+  # --- traffic ---
+  - name: sessions
+    label: Sessions
+    description: Number of visits.
+    type: simple
+    type_params: {measure: sessions}
+  - name: active_users
+    label: Active users
+    description: Distinct users with at least one visit in the period (DAU at day grain).
+    type: simple
+    type_params: {measure: active_users}
+  - name: new_users
+    label: New users
+    description: Users seen for the first time in the period.
+    type: simple
+    type_params: {measure: new_users}
+  - name: engagement_rate
+    label: Engagement rate
+    description: Share of sessions that were engaged (>10s, 2+ pages, or a purchase).
+    type: ratio
+    type_params: {numerator: engaged_sessions, denominator: sessions}
+
+  # --- funnel ---
+  - name: engaged_sessions
+    label: Engaged sessions
+    description: Sessions lasting >10s, with 2+ page views, or with a purchase.
+    type: simple
+    type_params: {measure: engaged_sessions}
+  - name: cart_sessions
+    label: Add-to-cart sessions
+    description: Sessions with at least one add_to_cart event.
+    type: simple
+    type_params: {measure: cart_sessions}
+  - name: purchase_sessions
+    label: Purchase sessions
+    description: Sessions that contained a purchase.
+    type: simple
+    type_params: {measure: purchase_sessions}
+  - name: add_to_cart_rate
+    label: Add-to-cart rate
+    description: Share of sessions with an add_to_cart event.
+    type: ratio
+    type_params: {numerator: cart_sessions, denominator: sessions}
+  - name: session_conversion_rate
+    label: Session conversion rate
+    description: Share of sessions that contained a purchase.
+    type: ratio
+    type_params: {numerator: purchase_sessions, denominator: sessions}
+
+  # --- revenue ---
+  - name: orders
+    label: Orders
+    description: Number of unique orders.
+    type: simple
+    type_params: {measure: orders}
+  - name: revenue
+    label: Revenue (USD)
+    description: Sum of purchase revenue in USD.
+    type: simple
+    type_params: {measure: revenue_usd}
+  - name: buyers
+    label: Buyers
+    description: Distinct users who placed at least one order in the period.
+    type: simple
+    type_params: {measure: buyers}
+  - name: average_order_value
+    label: Average order value (USD)
+    description: Revenue divided by orders.
+    type: ratio
+    type_params: {numerator: revenue, denominator: orders}
+  - name: revenue_per_active_user
+    label: Revenue per active user (USD)
+    description: Revenue divided by active users in the same period.
+    type: derived
+    type_params:
+      expr: revenue / nullif(active_users, 0)
+      metrics:
+        - name: revenue
+        - name: active_users
+  - name: cumulative_revenue
+    label: Cumulative revenue (USD)
+    description: Running total of revenue since the start of the data.
+    type: cumulative
+    type_params:
+      measure: revenue_usd

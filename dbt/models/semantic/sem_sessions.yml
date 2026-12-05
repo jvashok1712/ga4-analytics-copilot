@@ -1,0 +1,46 @@
+semantic_models:
+  - name: sessions
+    description: One row per visit. Source of traffic, engagement and conversion metrics.
+    model: ref('fct_sessions')
+    defaults:
+      agg_time_dimension: session_date
+    entities:
+      - name: session
+        type: primary
+        expr: session_key
+      - name: user
+        type: foreign
+        expr: user_pseudo_id
+    dimensions:
+      - name: session_date
+        type: time
+        type_params: {time_granularity: day}
+      - name: device_category
+        type: categorical
+      - name: country
+        type: categorical
+      - name: first_touch_source
+        type: categorical
+      - name: first_touch_medium
+        type: categorical
+      - name: is_engaged
+        type: categorical
+    measures:
+      - name: sessions
+        agg: count
+        expr: session_key
+      - name: active_users
+        description: Distinct users with at least one session.
+        agg: count_distinct
+        expr: user_pseudo_id
+      - name: engaged_sessions
+        agg: sum
+        expr: "case when is_engaged then 1 else 0 end"
+      - name: cart_sessions
+        agg: sum
+        expr: "case when added_to_cart then 1 else 0 end"
+      - name: purchase_sessions
+        agg: sum
+        expr: "case when purchased then 1 else 0 end"
+      - name: engagement_seconds
+        agg: sum

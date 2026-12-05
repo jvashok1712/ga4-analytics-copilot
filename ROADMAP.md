@@ -67,11 +67,17 @@ are practised on DuckDB. Know this story; it's a strong interview answer about p
 
 ## M2 — Semantic layer, CI, orchestration → unlocks: *Semantic Layer / MetricFlow, GitHub Actions, Airflow+dbt*
 **Build**
-- [ ] Semantic models on `fct_sessions`, `fct_purchases`, `dim_users`
-- [ ] Metrics: DAU, sessions, conversion rate, revenue, ARPU, D7 retention
-- [ ] Query metrics from CLI (`mf query` / `dbt sl query`)
-- [ ] GitHub Actions: `dbt build` on every PR
-- [ ] Airflow (or GitHub cron) DAG that runs dbt daily
+- [x] Semantic models on `fct_sessions`, `fct_purchases`, `dim_users` + daily time spine
+- [x] 16 metrics: sessions, active users, new users, engagement / add-to-cart / conversion rates, orders, revenue, buyers, AOV, revenue per active user, cumulative revenue
+- [x] Query metrics from CLI: `mf query --metrics revenue,orders --group-by metric_time__month`
+- [x] `mf validate-configs` passes against BigQuery (0 errors)
+- [x] GitHub Actions `validate` job: dbt parse + semantic validation on every push / PR
+- [ ] GitHub Actions `build` job on BigQuery (needs keyless Google auth: Workload Identity Federation)
+- [x] Daily schedule: same workflow, cron 07:00 IST (runs once `build` is enabled)
+- [ ] D7 retention as a metric (stretch: conversion metric type) — today it lives in `fct_weekly_retention`
+
+**Try:** `mf query --metrics revenue,average_order_value --group-by purchase__order_device_category`
+and explain why `purchase__` is in the name (entity prefix: which semantic model the dimension comes from).
 
 **Learn**
 - [ ] Entities, dimensions, measures; simple vs ratio vs cumulative vs derived metrics
