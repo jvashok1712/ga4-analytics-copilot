@@ -72,8 +72,10 @@ are practised on DuckDB. Know this story; it's a strong interview answer about p
 - [x] Query metrics from CLI: `mf query --metrics revenue,orders --group-by metric_time__month`
 - [x] `mf validate-configs` passes against BigQuery (0 errors)
 - [x] GitHub Actions `validate` job: dbt parse + semantic validation on every push / PR
-- [ ] GitHub Actions `build` job on BigQuery (needs keyless Google auth: Workload Identity Federation)
-- [x] Daily schedule: same workflow, cron 07:00 IST (runs once `build` is enabled)
+- [x] GitHub Actions `build` job on BigQuery: 34/34 pass, keyless auth via Workload Identity Federation
+      (service account `github-dbt` has only BigQuery Job User + Data Editor; only this repo may use it)
+- [x] Daily schedule: same workflow, cron 07:00 IST
+- [ ] Learn: explain Workload Identity Federation vs a downloaded JSON key (why keyless is safer)
 - [ ] D7 retention as a metric (stretch: conversion metric type) — today it lives in `fct_weekly_retention`
 
 **Try:** `mf query --metrics revenue,average_order_value --group-by purchase__order_device_category`
